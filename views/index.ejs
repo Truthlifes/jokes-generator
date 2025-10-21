@@ -1,0 +1,188 @@
+<!-- main page of generate jokes and filter form -->
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="main.css" />
+    <title>Jokes</title>
+  </head>
+  <body>
+    <div class="container">
+      <form action="/submit" method="post">
+        <!-- build table for filter and submit the form to generate joke from API -->
+        <table class="table">
+          <tr>
+            <td>Select Category/Categories:</td>
+            <td class="input first-box">
+              <div>
+                <div>
+                  <input type="radio" name="category_status" class="category-status" value="Any" id="Any" checked  />
+                  <label for="allCategory">Any:</label>
+                </div>
+                <div>
+                  <input type="radio" name="category_status" class="category-status" value="Custom" id="Custom" />
+                  <label for="Custom">Custom:</label>
+                  <span>
+                    <input type="checkbox" name="category" value="programming" class="category" id="programming" />
+                    <label for="programming">Progrmming</label>
+                    <input type="checkbox" name="category" value="misc" class="category" id="misc" />
+                    <label for="misc">Misc</label>
+                    <input type="checkbox" name="category" value="dark" class="category" id="dark" />
+                    <label for="dark">Dark</label>
+                    <input type="checkbox" name="category" value="pun" class="category" id="pun" />
+                    <label for="pun">pun</label>
+                    <input type="checkbox" name="category" value="spooky" class="category" id="spooky" />
+                    <label for="spooky">Spooky</label>
+                    <input type="checkbox" name="category" value="christmas" class="category" id="christmas" />
+                    <label for="christmas">Christmas</label>
+                  </span>
+                </div>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>Select language:</td>
+            <td class="input">
+              <div>
+                <select name="language" id="language">
+                  <option value="en">en - English</option>
+                  <option value="cs">cs - Czech</option>
+                  <option value="de">de - German</option>
+                  <option value="es">es - Espanish</option>
+                  <option value="fr">fr - French</option>
+                  <option value="pt">pt - Portuguese</option>
+                </select>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>Select flags to Blacklist:</td>
+            <td class="input">
+              <div>
+                (optional)&nbsp;&nbsp;&nbsp;
+                <input type="checkbox" name="blacklist" value="nsfw" id="nsfw" onchange="" />
+                <label for="nsfw">nsfw</label>
+                <input type="checkbox" name="blacklist" value="religious" id="religious" onchange="" />
+                <label for="religious">religious</label>
+                <input type="checkbox" name="blacklist" value="political" id="political" onchange="" />
+                <label for="political">political</label>
+                <input type="checkbox" name="blacklist" value="racist" id="racist" onchange="" />
+                <label for="racist">racist</label>
+                <input type="checkbox" name="blacklist" value="sexist" id="sexist" onchange="" />
+                <label for="sexist">sexist</label>
+                <input type="checkbox" name="blacklist" value="explicit" id="explicit" onchange="" />
+                <label for="explicit">explicit</label>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>Select response format:</td>
+            <td class="input">
+              <div>
+                <input type="radio" name="format" id="json" value="json" checked />
+                <label for="json">defualt (json)</label>
+                <input type="radio" name="format" id="xml" value="xml" />
+                <label for="xml">xml</label>
+                <input type="radio" name="format" id="yaml" value="yaml" />
+                <label for="yaml">yaml</label>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>Select at least one joke type:</td>
+            <td class="input">
+              <div>
+                <input type="checkbox" name="jokeType" value="single" id="single" checked />
+                <label for="single">single</label>
+                <input type="checkbox" name="jokeType" value="two part" id="dobule" checked />
+                <label for="dobule">two part</label>
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>Search for a joke that contains this string search:</td>
+            <td class="input">
+              <div>
+                <input type="text" name="search" placeholder="(optional)" />
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>search for joke in this ID range:</td>
+            <td class="input">
+              <div class="part-num">
+                (option)&nbsp;&nbsp;&nbsp; FORM:
+                <input
+                  type="number"
+                  id="idRangeInputFrom"
+                  value="0"
+                  min="0"
+                  step="1"
+                  max="1367"
+                  name="range[min]"
+                />
+                TO:
+                <input
+                  type="number"
+                  id="idRangeInputTo"
+                  value="1367"
+                  min="0"
+                  step="1"
+                  max="1367"
+                  name="range[max]"
+                />
+              </div>
+            </td>
+          </tr>
+          <tr>
+            <td>amount of joke:</td>
+            <td class="input">
+              <div>
+                <input
+                  type="number"
+                  id="jokesAmountInput"
+                  value="1"
+                  min="1"
+                  step="1"
+                  max="10"
+                  name="amount"
+                />
+              </div>
+            </td>
+          </tr>
+        </table>
+        <button type="submit">Send Request</button>
+      </form>
+    </div>
+    <% // check four situations may happend :  %>
+    <% // 1 no  single part and two part jokes found %>
+    <% // 2 single part not found and two part found %>
+    <% // 3 single part founded and two part not found %>
+    <% // 4 both single and two part founded %>
+    <% if (locals.content) {%>
+      
+      <% if(content.singleArray === [] && content.twopartArray === []){ %>
+        <p class="joke"> No Jokes Found</p>
+      <% }else if(content.singleArray === [] && content.twopartArray !== []){ %>
+        <% content.twopartArray.forEach(item => { %>
+          <p class="joke"><%= item %></p>
+        <% }) %>
+      <% }else if(content.singleArray !== [] && content.twopartArray === []){ %>
+        <% content.singleArray.forEach(item => { %>
+          <p class="joke"><%= item %></p>
+        <% }) %>
+      <% }else if(content.singleArray !== [] && content.twopartArray !== []){ %>
+        <h3 class="joke header">single part jokes:</h3>
+        <% content.singleArray.forEach(item => { %>
+          <p class="joke"><%= item %></p>
+        <% }) %>
+        <h3 class="joke header">two part jokes:</h3>
+        <% content.twopartArray.forEach(item => { %>
+          <p class="joke"><%= item %></p>
+        <% }) %>
+      <% } %>
+    <% } %>
+    <script src="/scripts.js"></script>
+  </body>
+</html>
